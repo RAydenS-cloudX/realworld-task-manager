@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Real World Task Manager</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #121212; color: #fff; max-width: 500px; margin: 50px auto; padding: 20px; }
+        h2 { text-align: center; color: #4CAF50; }
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        input { flex: 1; padding: 12px; border: 1px solid #333; background: #222; color: #fff; border-radius: 6px; }
+        button { padding: 12px 20px; background: #4CAF50; border: none; color: white; font-weight: bold; border-radius: 6px; cursor: pointer; }
+        button:hover { background: #45a049; }
+        .task-list { background: #1e1e1e; padding: 15px; border-radius: 8px; border: 1px solid #2d2d2d; }
+        .task-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #333; }
+        .task-item:last-child { border-bottom: none; }
+        .delete-btn { background: #f44336; padding: 6px 12px; font-size: 12px; }
+        .delete-btn:hover { background: #da190b; }
+    </style>
+</head>
+<body>
+
+    <h2>📝 Real-World Task Manager</h2>
+    
+    <div class="input-group">
+        <input type="text" id="taskTitle" placeholder="Enter a new task title...">
+        <button onclick="addTask()">Add Task</button>
+    </div>
+
+    <div class="task-list">
+        <h3>Current Tasks</h3>
+        <div id="tasksContainer">Loading tasks from cloud...</div>
+    </div>
+
+    <script>
+        // Paste your exact live Render deployment URL here inside the quotes:
+        const API_URL = "https://realworld-task-manager.onrender.com/";
+
+        // Function to fetch tasks from your live cloud server database
+        async function fetchTasks() {
+            try {
+                const response = await fetch(API_URL);
+                const tasks = await response.json();
+                const container = document.getElementById('tasksContainer');
+                
+                if (tasks.length === 0) {
+                    container.innerHTML = "<p style='color:#888;'>No tasks found. Add one above!</p>";
+                    return;
+                }
+                
+                container.innerHTML = tasks.map(task => `
+                    <div class="task-item">
+                        <span>${task.title}</span>
+                        <button class="delete-btn" onclick="deleteTask('${task._id}')">Delete</button>
+                    </div>
+                `).join('');
+            } catch (error) {
+                document.getElementById('tasksContainer').innerHTML = "<p style='color:#f44336;'>Error fetching tasks.</p>";
+            }
+        }
+
+        // Function to send a new task to your cloud server database
+        async function addTask() {
+            const titleInput = document.getElementById('taskTitle');
+            const title = titleInput.value.trim();
+            if (!title) return alert('Please type a task!');
+
+            try {
+                await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title: title })
+                });
+                titleInput.value = '';
+                fetchTasks(); // Refresh list automatically
+            } catch (error) {
+                alert('Error adding task');
+            }
+        }
+
+        // Function to delete a task by its unique MongoDB database ID
+        async function deleteTask(id) {
+            try {
+                await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                fetchTasks(); // Refresh list automatically
+            } catch (error) {
+                alert('Error deleting task');
+            }
+        }
+
+        // Run fetch on initial website load
+        fetchTasks();
+    </script>
+</body>
+</html>

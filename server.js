@@ -1,10 +1,12 @@
 // server.js
 const express = require('express');
 const mongoose = require('mongoose');
+const cors = require('cors');
 require('dotenv').config();
 
 const app = express();
 app.use(express.json()); // Allows our server to read JSON data sent by users
+app.use(cors());
 
 // 1. DATABASE CONNECTION
 // Connects to a local or cloud MongoDB instance safely using environment variables
