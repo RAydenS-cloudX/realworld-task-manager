@@ -27,16 +27,29 @@
         <button onclick="addTask()">Add Task</button>
     </div>
 
+    <h2>📝 Real-World Task Manager</h2>
+    
+    <div class="input-group">
+        <input type="text" id="taskTitle" placeholder="Enter a new task title...">
+        
+        <!-- NEW CODE: Dropdown menu for picking status -->
+        <select id="taskStatus" style="padding: 12px; background: #222; color: #fff; border: 1px solid #333; border-radius: 6px; cursor: pointer;">
+            <option value="Pending">Pending ⏳</option>
+            <option value="In-Progress">In-Progress ⚙️</option>
+            <option value="Completed">Completed ✅</option>
+        </select>
+
+        <button onclick="addTask()">Add Task</button>
+    </div>
+
     <div class="task-list">
         <h3>Current Tasks</h3>
         <div id="tasksContainer">Loading tasks from cloud...</div>
     </div>
 
     <script>
-        // Paste your exact live Render deployment URL here inside the quotes:
-        const API_URL = "https://realworld-task-manager.onrender.com/";
+        const API_URL = "https://realworld-task-manager.onrender.com/api/tasks";
 
-        // Function to fetch tasks from your live cloud server database
         async function fetchTasks() {
             try {
                 const response = await fetch(API_URL);
@@ -48,9 +61,16 @@
                     return;
                 }
                 
+                // UPDATED CODE: Displays the task title AND its current status label
                 container.innerHTML = tasks.map(task => `
                     <div class="task-item">
-                        <span>${task.title}</span>
+                        <div>
+                            <strong style="font-size: 16px;">${task.title}</strong>
+                            <br>
+                            <span style="font-size: 12px; color: ${task.status === 'Completed' ? '#4CAF50' : task.status === 'In-Progress' ? '#FFC107' : '#9E9E9E'}">
+                                ⬤ ${task.status}
+                            </span>
+                        </div>
                         <button class="delete-btn" onclick="deleteTask('${task._id}')">Delete</button>
                     </div>
                 `).join('');
@@ -59,37 +79,37 @@
             }
         }
 
-        // Function to send a new task to your cloud server database
         async function addTask() {
             const titleInput = document.getElementById('taskTitle');
+            const statusInput = document.getElementById('taskStatus'); // NEW CODE
+            
             const title = titleInput.value.trim();
+            const status = statusInput.value; // NEW CODE
+            
             if (!title) return alert('Please type a task!');
 
             try {
+                // UPDATED CODE: Sending BOTH title and status to your cloud backend
                 await fetch(API_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ title: title })
+                    body: JSON.stringify({ title: title, status: status })
                 });
                 titleInput.value = '';
-                fetchTasks(); // Refresh list automatically
+                fetchTasks(); 
             } catch (error) {
                 alert('Error adding task');
             }
         }
 
-        // Function to delete a task by its unique MongoDB database ID
         async function deleteTask(id) {
             try {
                 await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
-                fetchTasks(); // Refresh list automatically
+                fetchTasks(); 
             } catch (error) {
                 alert('Error deleting task');
             }
         }
 
-        // Run fetch on initial website load
         fetchTasks();
     </script>
-</body>
-</html>
